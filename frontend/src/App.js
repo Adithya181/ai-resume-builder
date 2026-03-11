@@ -20,6 +20,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
         <Route path="/builder" element={<PrivateRoute><Builder /></PrivateRoute>} />
+        <Route path="/builder/:id" element={<PrivateRoute><Builder /></PrivateRoute>} />
       </Routes>
     </Router>
   );

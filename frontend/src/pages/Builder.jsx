@@ -19,6 +19,9 @@ export default function Builder() {
   const [resumeId, setResumeId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiResult, setAiResult] = useState(null);
+  const [showAI, setShowAI] = useState(false);
   const printRef = useRef();
   const location = useLocation();
   const { id } = useParams();
@@ -62,6 +65,22 @@ export default function Builder() {
     setSaving(false);
   };
 
+  const handleAI = async () => {
+    setAiLoading(true);
+    setShowAI(true);
+    try {
+      const token = localStorage.getItem('token');
+      const res = await axios.post('http://localhost:4000/api/ai/suggest',
+        { resumeData },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setAiResult(res.data);
+    } catch (err) {
+      console.error('AI failed:', err);
+    }
+    setAiLoading(false);
+  };
+
   const handleDownload = () => {
     const content = printRef.current.innerHTML;
     const iframe = document.createElement('iframe');
@@ -103,15 +122,65 @@ export default function Builder() {
             <button onClick={() => navigate('/dashboard')} className="bg-gray-100 text-gray-700 px-4 py-3 rounded-lg font-semibold hover:bg-gray-200">
               ← Dashboard
             </button>
+            <button onClick={handleAI} disabled={aiLoading}
+              className="bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+              {aiLoading ? '⏳ Analyzing...' : '🤖 AI Suggestions'}
+            </button>
             <button onClick={handleSave} disabled={saving} className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
-              {saving ? '⏳ Saving...' : saved ? '✅ Saved!' : '💾 Save Resume'}
+              {saving ? '⏳ Saving...' : saved ? '✅ Saved!' : '💾 Save'}
             </button>
             <button onClick={handleDownload} className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition">
-              ⬇️ Download PDF
+              ⬇️ PDF
             </button>
           </div>
         </div>
-        <p className="text-gray-500 mb-8">Fill in your details and see your resume update in real time!</p>
+        <p className="text-gray-500 mb-6">Fill in your details and see your resume update in real time!</p>
+
+        {/* AI Suggestions Panel */}
+        {showAI && (
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-purple-100 mb-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-bold text-purple-700">🤖 AI Resume Analysis</h2>
+              <button onClick={() => setShowAI(false)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+            </div>
+            {aiLoading ? (
+              <div className="text-center py-8 text-purple-400">
+                <p className="text-4xl mb-3">🤖</p>
+                <p>Analyzing your resume...</p>
+              </div>
+            ) : aiResult ? (
+              <div>
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="text-center">
+                    <p className="text-5xl font-bold text-purple-600">{aiResult.score}</p>
+                    <p className="text-gray-500 text-sm">Resume Score</p>
+                  </div>
+                  <div className="flex-1 bg-gray-100 rounded-full h-4">
+                    <div className="bg-purple-600 h-4 rounded-full transition-all"
+                      style={{width: `${aiResult.score}%`}}></div>
+                  </div>
+                  <p className="text-gray-500 text-sm">out of 100</p>
+                </div>
+                <div className="space-y-3">
+                  {aiResult.suggestions?.map((s, i) => (
+                    <div key={i} className="border border-purple-100 rounded-xl p-4">
+                      <div className="flex items-start gap-3">
+                        <span className="bg-purple-100 text-purple-600 px-2 py-1 rounded text-xs font-medium capitalize">{s.type}</span>
+                        <div>
+                          <p className="text-red-500 text-sm font-medium">⚠️ {s.issue}</p>
+                          <p className="text-green-600 text-sm mt-1">✅ {s.fix}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <p className="text-red-500">Failed to get suggestions. Try again!</p>
+            )}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div><ResumeForm resumeData={resumeData} setResumeData={setResumeData} /></div>
           <div className="sticky top-8">

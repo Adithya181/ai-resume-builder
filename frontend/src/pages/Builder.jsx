@@ -75,9 +75,7 @@ export default function Builder() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setAiResult(res.data);
-    } catch (err) {
-      console.error('AI failed:', err);
-    }
+    } catch (err) { console.error('AI failed:', err); }
     setAiLoading(false);
   };
 
@@ -113,78 +111,111 @@ export default function Builder() {
     setTimeout(() => { iframe.contentWindow.print(); document.body.removeChild(iframe); }, 500);
   };
 
+  const scoreColor = aiResult?.score >= 80 ? 'text-green-600' : aiResult?.score >= 60 ? 'text-yellow-600' : 'text-red-500';
+  const scoreBar = aiResult?.score >= 80 ? 'bg-green-500' : aiResult?.score >= 60 ? 'bg-yellow-500' : 'bg-red-500';
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-2">
-          <h1 className="text-3xl font-bold text-gray-800">📄 Resume Builder</h1>
-          <div className="flex gap-3">
-            <button onClick={() => navigate('/dashboard')} className="bg-gray-100 text-gray-700 px-4 py-3 rounded-lg font-semibold hover:bg-gray-200">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      {/* Top Bar */}
+      <div className="bg-white border-b border-gray-100 px-6 py-4 shadow-sm">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate('/dashboard')}
+              className="text-gray-500 hover:text-blue-600 flex items-center gap-2 text-sm font-medium transition">
               ← Dashboard
             </button>
+            <div className="h-5 w-px bg-gray-200"></div>
+            <h1 className="text-lg font-bold text-gray-800">
+              {resumeData.personalInfo?.name ? `📄 ${resumeData.personalInfo.name}'s Resume` : '📄 Resume Builder'}
+            </h1>
+            {saved && <span className="bg-green-100 text-green-600 px-3 py-1 rounded-full text-xs font-medium">✅ Saved!</span>}
+          </div>
+          <div className="flex gap-3">
             <button onClick={handleAI} disabled={aiLoading}
-              className="bg-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
-              {aiLoading ? '⏳ Analyzing...' : '🤖 AI Suggestions'}
+              className="bg-gradient-to-r from-purple-500 to-purple-600 text-white px-5 py-2 rounded-xl font-semibold hover:opacity-90 transition text-sm flex items-center gap-2 shadow-md">
+              {aiLoading ? '⏳ Analyzing...' : '🤖 AI Score'}
             </button>
-            <button onClick={handleSave} disabled={saving} className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
-              {saving ? '⏳ Saving...' : saved ? '✅ Saved!' : '💾 Save'}
+            <button onClick={handleSave} disabled={saving}
+              className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-5 py-2 rounded-xl font-semibold hover:opacity-90 transition text-sm flex items-center gap-2 shadow-md">
+              {saving ? '⏳...' : '💾 Save'}
             </button>
-            <button onClick={handleDownload} className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+            <button onClick={handleDownload}
+              className="bg-gradient-to-r from-green-500 to-green-600 text-white px-5 py-2 rounded-xl font-semibold hover:opacity-90 transition text-sm flex items-center gap-2 shadow-md">
               ⬇️ PDF
             </button>
           </div>
         </div>
-        <p className="text-gray-500 mb-6">Fill in your details and see your resume update in real time!</p>
+      </div>
 
-        {/* AI Suggestions Panel */}
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* AI Panel */}
         {showAI && (
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-purple-100 mb-6">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold text-purple-700">🤖 AI Resume Analysis</h2>
-              <button onClick={() => setShowAI(false)} className="text-gray-400 hover:text-gray-600 text-xl">✕</button>
+          <div className="bg-white rounded-2xl shadow-md border border-purple-100 mb-8 overflow-hidden">
+            <div className="bg-gradient-to-r from-purple-600 to-purple-700 px-6 py-4 flex justify-between items-center">
+              <h2 className="text-white font-bold text-lg">🤖 AI Resume Analysis</h2>
+              <button onClick={() => setShowAI(false)} className="text-purple-200 hover:text-white text-xl transition">✕</button>
             </div>
-            {aiLoading ? (
-              <div className="text-center py-8 text-purple-400">
-                <p className="text-4xl mb-3">🤖</p>
-                <p>Analyzing your resume...</p>
-              </div>
-            ) : aiResult ? (
-              <div>
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="text-center">
-                    <p className="text-5xl font-bold text-purple-600">{aiResult.score}</p>
-                    <p className="text-gray-500 text-sm">Resume Score</p>
-                  </div>
-                  <div className="flex-1 bg-gray-100 rounded-full h-4">
-                    <div className="bg-purple-600 h-4 rounded-full transition-all"
-                      style={{width: `${aiResult.score}%`}}></div>
-                  </div>
-                  <p className="text-gray-500 text-sm">out of 100</p>
+            <div className="p-6">
+              {aiLoading ? (
+                <div className="text-center py-10">
+                  <p className="text-5xl mb-4 animate-bounce">🤖</p>
+                  <p className="text-purple-600 font-semibold">Analyzing your resume with AI...</p>
+                  <p className="text-gray-400 text-sm mt-2">This takes a few seconds</p>
                 </div>
-                <div className="space-y-3">
-                  {aiResult.suggestions?.map((s, i) => (
-                    <div key={i} className="border border-purple-100 rounded-xl p-4">
-                      <div className="flex items-start gap-3">
-                        <span className="bg-purple-100 text-purple-600 px-2 py-1 rounded text-xs font-medium capitalize">{s.type}</span>
-                        <div>
-                          <p className="text-red-500 text-sm font-medium">⚠️ {s.issue}</p>
-                          <p className="text-green-600 text-sm mt-1">✅ {s.fix}</p>
-                        </div>
-                      </div>
+              ) : aiResult ? (
+                <div>
+                  {/* Score */}
+                  <div className="flex items-center gap-6 mb-8 bg-purple-50 rounded-2xl p-6">
+                    <div className="text-center">
+                      <p className={`text-6xl font-extrabold ${scoreColor}`}>{aiResult.score}</p>
+                      <p className="text-gray-500 text-sm mt-1">Resume Score</p>
                     </div>
-                  ))}
+                    <div className="flex-1">
+                      <div className="flex justify-between text-sm text-gray-500 mb-2">
+                        <span>Score</span>
+                        <span>{aiResult.score}/100</span>
+                      </div>
+                      <div className="bg-gray-200 rounded-full h-4">
+                        <div className={`${scoreBar} h-4 rounded-full transition-all duration-1000`}
+                          style={{width: `${aiResult.score}%`}}></div>
+                      </div>
+                      <p className="text-sm mt-2 text-gray-500">
+                        {aiResult.score >= 80 ? '🌟 Excellent resume!' : aiResult.score >= 60 ? '👍 Good, but can be improved' : '⚠️ Needs significant improvements'}
+                      </p>
+                    </div>
+                  </div>
+                  {/* Suggestions */}
+                  <h3 className="font-bold text-gray-800 mb-4">💡 Improvement Suggestions</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {aiResult.suggestions?.map((s, i) => (
+                      <div key={i} className="border border-gray-100 rounded-xl p-4 hover:shadow-md transition">
+                        <span className="bg-purple-100 text-purple-600 px-3 py-1 rounded-full text-xs font-semibold capitalize">{s.type}</span>
+                        <p className="text-red-500 text-sm font-medium mt-3">⚠️ {s.issue}</p>
+                        <p className="text-green-600 text-sm mt-2">✅ {s.fix}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <p className="text-red-500">Failed to get suggestions. Try again!</p>
-            )}
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-red-500">❌ Failed to get suggestions. Try again!</p>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
+        {/* Builder Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div><ResumeForm resumeData={resumeData} setResumeData={setResumeData} /></div>
-          <div className="sticky top-8">
-            <ResumePreview resumeData={resumeData} setResumeData={setResumeData} printRef={printRef} />
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <h2 className="text-lg font-bold text-gray-800 mb-6">✏️ Edit Your Details</h2>
+            <ResumeForm resumeData={resumeData} setResumeData={setResumeData} />
+          </div>
+          <div>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sticky top-24">
+              <h2 className="text-lg font-bold text-gray-800 mb-4">👁️ Live Preview</h2>
+              <ResumePreview resumeData={resumeData} setResumeData={setResumeData} printRef={printRef} />
+            </div>
           </div>
         </div>
       </div>

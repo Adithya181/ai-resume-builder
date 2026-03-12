@@ -16,8 +16,9 @@ export default function ResumePreview({ resumeData, setResumeData, printRef }) {
           </button>
         ))}
       </div>
-      {/* Resume Preview */}
-      <div id="resume-print" ref={printRef} className="border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+
+      {/* Resume Preview - full A4 size */}
+      <div style={{width:'100%', minHeight:'842px', border:'1px solid #e2e8f0', borderRadius:'12px', overflow:'hidden', boxShadow:'0 2px 8px rgba(0,0,0,0.08)', background:'white'}} ref={printRef}>
         {resumeData.template === 'modern' && <Modern data={resumeData} />}
         {resumeData.template === 'classic' && <Classic data={resumeData} />}
         {resumeData.template === 'professional' && <Professional data={resumeData} />}

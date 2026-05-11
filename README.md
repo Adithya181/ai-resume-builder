@@ -1,6 +1,6 @@
 # 📄 AI Resume Builder
 
-A full-stack AI-powered resume builder built with the MERN stack. Create professional resumes with live preview, AI suggestions, and instant PDF download.
+A full-stack AI-powered resume builder built with the MERN stack. Create professional resumes with live preview, AI suggestions,and instant PDF download.
 
 ![MERN Stack](https://img.shields.io/badge/MERN-Stack-blue) ![Groq AI](https://img.shields.io/badge/Groq-AI-purple) ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -66,7 +66,7 @@ Powered by **Groq llama-3.3-70b-versatile**:
 - [ ] Deploy online (Vercel + Railway)
 - [ ] More resume templates
 - [ ] AI-powered job matching
-- [ ] Resume version history
+- [ ] Resume version history 
 
 ## 👨‍💻 Author
 **Adithya** — [@Adithya181](https://github.com/Adithya181)

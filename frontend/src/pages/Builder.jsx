@@ -34,7 +34,7 @@ export default function Builder() {
       const loadResume = async () => {
         try {
           const token = localStorage.getItem('token');
-          const res = await axios.get(`http://localhost:4000/api/resume/${id}`, {
+          const res = await axios.get(`/api/resume/${id}`, {
             headers: { Authorization: `Bearer ${token}` }
           });
           if (res.data) { setResumeData(res.data); setResumeId(res.data._id); }
@@ -49,11 +49,11 @@ export default function Builder() {
     try {
       const token = localStorage.getItem('token');
       if (resumeId) {
-        await axios.put(`http://localhost:4000/api/resume/${resumeId}`, resumeData, {
+        await axios.put(`/api/resume/${resumeId}`, resumeData, {
           headers: { Authorization: `Bearer ${token}` }
         });
       } else {
-        const res = await axios.post('http://localhost:4000/api/resume', resumeData, {
+        const res = await axios.post('/api/resume', resumeData, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setResumeId(res.data._id);
@@ -70,7 +70,7 @@ export default function Builder() {
     setShowAI(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.post('http://localhost:4000/api/ai/suggest',
+      const res = await axios.post('/api/ai/suggest',
         { resumeData },
         { headers: { Authorization: `Bearer ${token}` } }
       );

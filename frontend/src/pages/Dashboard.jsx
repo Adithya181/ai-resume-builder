@@ -13,7 +13,7 @@ export default function Dashboard() {
   const loadResumes = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await axios.get('http://localhost:4000/api/resume', {
+      const res = await axios.get('/api/resume', {
         headers: { Authorization: `Bearer ${token}` }
       });
       setResumes(res.data);
@@ -25,7 +25,7 @@ export default function Dashboard() {
     if (!window.confirm('Delete this resume?')) return;
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`http://localhost:4000/api/resume/${id}`, {
+      await axios.delete(`/api/resume/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setResumes(resumes.filter(r => r._id !== id));

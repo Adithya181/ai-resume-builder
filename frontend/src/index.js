@@ -1,4 +1,6 @@
 import React from 'react';
+import axios from 'axios';
+axios.defaults.baseURL = 'https://ai-resume-builder-hjl2.onrender.com';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';

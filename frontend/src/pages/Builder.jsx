@@ -29,15 +29,25 @@ export default function Builder() {
   const isNew = new URLSearchParams(location.search).get('new');
 
   useEffect(() => {
-    if (isNew) { setResumeData(emptyResume); return; }
+    // FIX: When `isNew` is set, reset to empty and clear any leftover resumeId
+    if (isNew) {
+      setResumeData(emptyResume);
+      setResumeId(null);
+      return;
+    }
     if (id) {
+      // FIX: Also set resumeId here so subsequent saves use PUT instead of POST
+      setResumeId(id);
       const loadResume = async () => {
         try {
           const token = localStorage.getItem('token');
           const res = await axios.get(`/api/resume/${id}`, {
             headers: { Authorization: `Bearer ${token}` }
           });
-          if (res.data) { setResumeData(res.data); setResumeId(res.data._id); }
+          if (res.data) {
+            setResumeData(res.data);
+            setResumeId(res.data._id);
+          }
         } catch (err) { console.log('Resume not found'); }
       };
       loadResume();
@@ -49,14 +59,17 @@ export default function Builder() {
     try {
       const token = localStorage.getItem('token');
       if (resumeId) {
+        // Update existing resume
         await axios.put(`/api/resume/${resumeId}`, resumeData, {
           headers: { Authorization: `Bearer ${token}` }
         });
       } else {
+        // Create new resume
         const res = await axios.post('/api/resume', resumeData, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setResumeId(res.data._id);
+        // FIX: Navigate to /builder/:id so the route exists and id param is set
         navigate(`/builder/${res.data._id}`, { replace: true });
       }
       setSaved(true);

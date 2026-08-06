@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-const inputClass = "w-full border border-gray-200 rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition text-sm";
-const labelClass = "block text-gray-600 font-semibold mb-1.5 text-sm";
-const sectionClass = "mb-8";
-const sectionTitleClass = "text-base font-bold text-gray-800 mb-4 flex items-center gap-2 pb-2 border-b border-gray-100";
+const inputClass = "w-full bg-slate-100 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition text-xs";
+const labelClass = "block text-slate-700 dark:text-slate-300 font-semibold mb-1.5 text-[11px] uppercase tracking-wider";
+const sectionClass = "space-y-4";
+const sectionTitleClass = "text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800/80";
 
 export default function ResumeForm({ resumeData, setResumeData }) {
   const [activeTab, setActiveTab] = useState('personal');
@@ -22,12 +22,19 @@ export default function ResumeForm({ resumeData, setResumeData }) {
   ];
 
   return (
-    <div>
+    <div className="space-y-6">
       {/* Tabs */}
-      <div className="flex gap-1 mb-6 bg-gray-100 p-1 rounded-xl overflow-x-auto">
+      <div className="flex gap-1.5 bg-slate-100 dark:bg-slate-950/80 p-1.5 rounded-2xl border border-slate-300 dark:border-slate-800/80 overflow-x-auto">
         {tabs.map(tab => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 px-3 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${activeTab === tab.id ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+          <button 
+            key={tab.id} 
+            onClick={() => setActiveTab(tab.id)}
+            className={`flex-1 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+              activeTab === tab.id 
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30' 
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-900/60'
+            }`}
+          >
             {tab.label}
           </button>
         ))}
@@ -36,47 +43,50 @@ export default function ResumeForm({ resumeData, setResumeData }) {
       {/* Personal Info */}
       {activeTab === 'personal' && (
         <div className={sectionClass}>
-          <h3 className={sectionTitleClass}>👤 Personal Information</h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className={sectionTitleClass}>
+            <span>👤 Personal Information</span>
+            <span className="text-[10px] text-slate-500 font-normal">Contact & Social Details</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="col-span-2">
               <label className={labelClass}>Full Name</label>
-              <input className={inputClass} placeholder="John Doe"
+              <input className={inputClass} placeholder="e.g. Alex Mercer"
                 value={resumeData.personalInfo.name}
                 onChange={e => updatePersonal('name', e.target.value)} />
             </div>
             <div>
-              <label className={labelClass}>Email</label>
-              <input className={inputClass} placeholder="john@email.com"
+              <label className={labelClass}>Email Address</label>
+              <input className={inputClass} placeholder="alex@domain.com"
                 value={resumeData.personalInfo.email}
                 onChange={e => updatePersonal('email', e.target.value)} />
             </div>
             <div>
-              <label className={labelClass}>Phone</label>
-              <input className={inputClass} placeholder="+91 9999999999"
+              <label className={labelClass}>Phone Number</label>
+              <input className={inputClass} placeholder="+1 (555) 019-2834"
                 value={resumeData.personalInfo.phone}
                 onChange={e => updatePersonal('phone', e.target.value)} />
             </div>
             <div>
               <label className={labelClass}>Location</label>
-              <input className={inputClass} placeholder="Hyderabad, India"
+              <input className={inputClass} placeholder="San Francisco, CA"
                 value={resumeData.personalInfo.location}
                 onChange={e => updatePersonal('location', e.target.value)} />
             </div>
             <div>
-              <label className={labelClass}>LinkedIn</label>
-              <input className={inputClass} placeholder="linkedin.com/in/johndoe"
+              <label className={labelClass}>LinkedIn Profile</label>
+              <input className={inputClass} placeholder="linkedin.com/in/alexmercer"
                 value={resumeData.personalInfo.linkedin}
                 onChange={e => updatePersonal('linkedin', e.target.value)} />
             </div>
             <div className="col-span-2">
-              <label className={labelClass}>GitHub</label>
-              <input className={inputClass} placeholder="github.com/johndoe"
+              <label className={labelClass}>GitHub Profile</label>
+              <input className={inputClass} placeholder="github.com/alexmercer"
                 value={resumeData.personalInfo.github}
                 onChange={e => updatePersonal('github', e.target.value)} />
             </div>
             <div className="col-span-2">
               <label className={labelClass}>Professional Summary</label>
-              <textarea className={inputClass} rows={4} placeholder="Write a brief summary about yourself..."
+              <textarea className={inputClass} rows={4} placeholder="Results-driven Software Engineer with 3+ years experience building scalable Web APIs and modern React applications..."
                 value={resumeData.summary}
                 onChange={e => update('summary', e.target.value)} />
             </div>
@@ -87,20 +97,23 @@ export default function ResumeForm({ resumeData, setResumeData }) {
       {/* Experience */}
       {activeTab === 'experience' && (
         <div className={sectionClass}>
-          <h3 className={sectionTitleClass}>💼 Work Experience</h3>
+          <div className={sectionTitleClass}>
+            <span>💼 Work Experience</span>
+            <span className="text-[10px] text-slate-500 font-normal">Roles & Key Accomplishments</span>
+          </div>
           {resumeData.experience.map((exp, i) => (
-            <div key={i} className="bg-gray-50 rounded-xl p-4 mb-4 border border-gray-100">
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-semibold text-gray-600">Experience {i + 1}</span>
+            <div key={i} className="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-800/80 space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">Position #{i + 1}</span>
                 {resumeData.experience.length > 1 && (
                   <button onClick={() => update('experience', resumeData.experience.filter((_, j) => j !== i))}
-                    className="text-red-400 hover:text-red-600 text-xs font-medium">✕ Remove</button>
+                    className="text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 text-xs font-semibold transition">✕ Remove</button>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className={labelClass}>Company</label>
-                  <input className={inputClass} placeholder="Google"
+                  <input className={inputClass} placeholder="Stripe"
                     value={exp.company}
                     onChange={e => { const arr = [...resumeData.experience]; arr[i].company = e.target.value; update('experience', arr); }} />
                 </div>
@@ -123,17 +136,19 @@ export default function ResumeForm({ resumeData, setResumeData }) {
                     onChange={e => { const arr = [...resumeData.experience]; arr[i].endDate = e.target.value; update('experience', arr); }} />
                 </div>
                 <div className="col-span-2">
-                  <label className={labelClass}>Description</label>
-                  <textarea className={inputClass} rows={3} placeholder="Describe your responsibilities and achievements..."
+                  <label className={labelClass}>Bullet Points & Achievements</label>
+                  <textarea className={inputClass} rows={3} placeholder="• Engineered real-time payments microservice using Node.js handling 10k req/sec..."
                     value={exp.description}
                     onChange={e => { const arr = [...resumeData.experience]; arr[i].description = e.target.value; update('experience', arr); }} />
                 </div>
               </div>
             </div>
           ))}
-          <button onClick={() => update('experience', [...resumeData.experience, { company: '', position: '', startDate: '', endDate: '', description: '' }])}
-            className="w-full border-2 border-dashed border-blue-300 text-blue-500 py-3 rounded-xl hover:bg-blue-50 transition text-sm font-semibold">
-            ➕ Add Experience
+          <button 
+            onClick={() => update('experience', [...resumeData.experience, { company: '', position: '', startDate: '', endDate: '', description: '' }])}
+            className="w-full border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-indigo-500 text-indigo-600 dark:text-indigo-400 py-3 rounded-2xl hover:bg-indigo-50/50 dark:hover:bg-slate-900/60 transition text-xs font-semibold flex items-center justify-center gap-2"
+          >
+            <span>➕</span> Add Experience Entry
           </button>
         </div>
       )}
@@ -141,26 +156,29 @@ export default function ResumeForm({ resumeData, setResumeData }) {
       {/* Education */}
       {activeTab === 'education' && (
         <div className={sectionClass}>
-          <h3 className={sectionTitleClass}>�� Education</h3>
+          <div className={sectionTitleClass}>
+            <span>🎓 Education</span>
+            <span className="text-[10px] text-slate-500 font-normal">Degrees & Certifications</span>
+          </div>
           {resumeData.education.map((edu, i) => (
-            <div key={i} className="bg-gray-50 rounded-xl p-4 mb-4 border border-gray-100">
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-semibold text-gray-600">Education {i + 1}</span>
+            <div key={i} className="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-800/80 space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-purple-600 dark:text-purple-400">Education #{i + 1}</span>
                 {resumeData.education.length > 1 && (
                   <button onClick={() => update('education', resumeData.education.filter((_, j) => j !== i))}
-                    className="text-red-400 hover:text-red-600 text-xs font-medium">✕ Remove</button>
+                    className="text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 text-xs font-semibold transition">✕ Remove</button>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="col-span-2">
-                  <label className={labelClass}>School / University</label>
-                  <input className={inputClass} placeholder="MIT"
+                  <label className={labelClass}>University / Institution</label>
+                  <input className={inputClass} placeholder="Stanford University"
                     value={edu.school}
                     onChange={e => { const arr = [...resumeData.education]; arr[i].school = e.target.value; update('education', arr); }} />
                 </div>
                 <div>
                   <label className={labelClass}>Degree</label>
-                  <input className={inputClass} placeholder="B.Tech"
+                  <input className={inputClass} placeholder="B.S."
                     value={edu.degree}
                     onChange={e => { const arr = [...resumeData.education]; arr[i].degree = e.target.value; update('education', arr); }} />
                 </div>
@@ -177,7 +195,7 @@ export default function ResumeForm({ resumeData, setResumeData }) {
                     onChange={e => { const arr = [...resumeData.education]; arr[i].startDate = e.target.value; update('education', arr); }} />
                 </div>
                 <div>
-                  <label className={labelClass}>End Year</label>
+                  <label className={labelClass}>Graduation Year</label>
                   <input className={inputClass} placeholder="2024"
                     value={edu.endDate}
                     onChange={e => { const arr = [...resumeData.education]; arr[i].endDate = e.target.value; update('education', arr); }} />
@@ -185,9 +203,11 @@ export default function ResumeForm({ resumeData, setResumeData }) {
               </div>
             </div>
           ))}
-          <button onClick={() => update('education', [...resumeData.education, { school: '', degree: '', field: '', startDate: '', endDate: '' }])}
-            className="w-full border-2 border-dashed border-blue-300 text-blue-500 py-3 rounded-xl hover:bg-blue-50 transition text-sm font-semibold">
-            ➕ Add Education
+          <button 
+            onClick={() => update('education', [...resumeData.education, { school: '', degree: '', field: '', startDate: '', endDate: '' }])}
+            className="w-full border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-purple-500 text-purple-600 dark:text-purple-400 py-3 rounded-2xl hover:bg-purple-50/50 dark:hover:bg-slate-900/60 transition text-xs font-semibold flex items-center justify-center gap-2"
+          >
+            <span>➕</span> Add Education Entry
           </button>
         </div>
       )}
@@ -195,52 +215,69 @@ export default function ResumeForm({ resumeData, setResumeData }) {
       {/* Skills */}
       {activeTab === 'skills' && (
         <div className={sectionClass}>
-          <h3 className={sectionTitleClass}>🛠️ Skills</h3>
+          <div className={sectionTitleClass}>
+            <span>🛠️ Technical Skills</span>
+            <span className="text-[10px] text-slate-500 font-normal">Languages, Frameworks & Tools</span>
+          </div>
+          
           <div className="flex flex-wrap gap-2 mb-4">
             {resumeData.skills.map((skill, i) => (
-              <span key={i} className="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-full text-sm font-medium flex items-center gap-2">
+              <span key={i} className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 px-3 py-1 rounded-xl text-xs font-medium flex items-center gap-2">
                 {skill}
                 <button onClick={() => update('skills', resumeData.skills.filter((_, j) => j !== i))}
-                  className="text-blue-400 hover:text-blue-700 font-bold">✕</button>
+                  className="text-indigo-600 dark:text-indigo-400 hover:text-rose-600 dark:hover:text-rose-400 font-bold transition">✕</button>
               </span>
             ))}
           </div>
+
           <div className="flex gap-2">
-            <input id="skillInput" className={inputClass} placeholder="Type a skill and press Add (e.g. React, Node.js)"
+            <input 
+              id="skillInput" 
+              className={inputClass} 
+              placeholder="Type a technical skill and press Enter (e.g. React, Node.js, TypeScript, REST APIs)"
               onKeyDown={e => {
                 if (e.key === 'Enter' && e.target.value.trim()) {
+                  e.preventDefault();
                   update('skills', [...resumeData.skills, e.target.value.trim()]);
                   e.target.value = '';
                 }
-              }} />
-            <button onClick={() => {
-              const input = document.getElementById('skillInput');
-              if (input.value.trim()) {
-                update('skills', [...resumeData.skills, input.value.trim()]);
-                input.value = '';
-              }
-            }} className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-blue-700 transition whitespace-nowrap">
-              ➕ Add
+              }} 
+            />
+            <button 
+              type="button"
+              onClick={() => {
+                const input = document.getElementById('skillInput');
+                if (input.value.trim()) {
+                  update('skills', [...resumeData.skills, input.value.trim()]);
+                  input.value = '';
+                }
+              }} 
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap"
+            >
+              Add Skill
             </button>
           </div>
-          <p className="text-gray-400 text-xs mt-2">💡 Tip: Press Enter or click Add to add a skill</p>
+          <p className="text-slate-500 text-[11px]">💡 Tip: Press Enter to quickly append technical skills.</p>
         </div>
       )}
 
       {/* Projects */}
       {activeTab === 'projects' && (
         <div className={sectionClass}>
-          <h3 className={sectionTitleClass}>🚀 Projects</h3>
+          <div className={sectionTitleClass}>
+            <span>🚀 Technical Projects</span>
+            <span className="text-[10px] text-slate-500 font-normal">Featured Engineering Works</span>
+          </div>
           {resumeData.projects.map((proj, i) => (
-            <div key={i} className="bg-gray-50 rounded-xl p-4 mb-4 border border-gray-100">
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-semibold text-gray-600">Project {i + 1}</span>
+            <div key={i} className="bg-slate-50 dark:bg-slate-950/60 rounded-2xl p-4 border border-slate-200 dark:border-slate-800/80 space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Project #{i + 1}</span>
                 {resumeData.projects.length > 1 && (
                   <button onClick={() => update('projects', resumeData.projects.filter((_, j) => j !== i))}
-                    className="text-red-400 hover:text-red-600 text-xs font-medium">✕ Remove</button>
+                    className="text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 text-xs font-semibold transition">✕ Remove</button>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className={labelClass}>Project Name</label>
                   <input className={inputClass} placeholder="AI Resume Builder"
@@ -248,29 +285,31 @@ export default function ResumeForm({ resumeData, setResumeData }) {
                     onChange={e => { const arr = [...resumeData.projects]; arr[i].name = e.target.value; update('projects', arr); }} />
                 </div>
                 <div>
-                  <label className={labelClass}>Live Link</label>
-                  <input className={inputClass} placeholder="https://myproject.com"
+                  <label className={labelClass}>Live URL / Repo</label>
+                  <input className={inputClass} placeholder="https://github.com/user/project"
                     value={proj.link}
                     onChange={e => { const arr = [...resumeData.projects]; arr[i].link = e.target.value; update('projects', arr); }} />
                 </div>
                 <div className="col-span-2">
-                  <label className={labelClass}>Technologies Used</label>
-                  <input className={inputClass} placeholder="React, Node.js, MongoDB"
+                  <label className={labelClass}>Tech Stack Used</label>
+                  <input className={inputClass} placeholder="React 19, Node.js, Groq API, MongoDB"
                     value={proj.technologies}
                     onChange={e => { const arr = [...resumeData.projects]; arr[i].technologies = e.target.value; update('projects', arr); }} />
                 </div>
                 <div className="col-span-2">
-                  <label className={labelClass}>Description</label>
-                  <textarea className={inputClass} rows={3} placeholder="Describe what your project does..."
+                  <label className={labelClass}>Description & Architecture Highlights</label>
+                  <textarea className={inputClass} rows={3} placeholder="Full-stack AI application generating automated resume scores with 99.8% uptime..."
                     value={proj.description}
                     onChange={e => { const arr = [...resumeData.projects]; arr[i].description = e.target.value; update('projects', arr); }} />
                 </div>
               </div>
             </div>
           ))}
-          <button onClick={() => update('projects', [...resumeData.projects, { name: '', description: '', technologies: '', link: '' }])}
-            className="w-full border-2 border-dashed border-blue-300 text-blue-500 py-3 rounded-xl hover:bg-blue-50 transition text-sm font-semibold">
-            ➕ Add Project
+          <button 
+            onClick={() => update('projects', [...resumeData.projects, { name: '', description: '', technologies: '', link: '' }])}
+            className="w-full border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-emerald-500 text-emerald-600 dark:text-emerald-400 py-3 rounded-2xl hover:bg-emerald-50/50 dark:hover:bg-slate-900/60 transition text-xs font-semibold flex items-center justify-center gap-2"
+          >
+            <span>➕</span> Add Project Entry
           </button>
         </div>
       )}

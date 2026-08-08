@@ -7,8 +7,7 @@ describe('AI Endpoints Execution Tests', () => {
   let token;
 
   beforeAll(() => {
-    const secret = process.env.JWT_SECRET || 'fallback_secret_for_dev_mode';
-    token = jwt.sign({ userId: 'test_user_id' }, secret);
+    token = jwt.sign({ userId: 'test_user_id' }, process.env.JWT_SECRET);
   });
 
   it('should return 401 Unauthorized for /api/ai/suggest when no JWT token is provided', async () => {

@@ -32,8 +32,10 @@ router.post('/signup', signupValidation, async (req, res) => {
         if (existing) return res.status(400).json({ message: 'Email already exists' });
         const user = new User({ name, email, password });
         await user.save();
-        const jwtSecret = process.env.JWT_SECRET || 'fallback_secret_for_dev_mode';
-        const token = jwt.sign({ userId: user._id }, jwtSecret, { expiresIn: '7d' });
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({ message: 'Server misconfigured' });
+        }
+        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
         res.status(201).json({ token, user: { id: user._id, name: user.name, email: user.email } });
     } catch (err) {
         console.error('Signup error:', err);
@@ -57,8 +59,10 @@ router.post('/login', loginValidation, async (req, res) => {
         if (!user) return res.status(400).json({ message: 'Invalid credentials' });
         const isMatch = await user.comparePassword(password);
         if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
-        const jwtSecret = process.env.JWT_SECRET || 'fallback_secret_for_dev_mode';
-        const token = jwt.sign({ userId: user._id }, jwtSecret, { expiresIn: '7d' });
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({ message: 'Server misconfigured' });
+        }
+        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
         res.json({ token, user: { id: user._id, name: user.name, email: user.email } });
     } catch (err) {
         console.error('Login error:', err);

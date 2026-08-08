@@ -2,35 +2,22 @@ const jwt = require('jsonwebtoken');
 
 module.exports = (req, res, next) => {
     const token = req.header('Authorization')?.replace('Bearer ', '');
-    const secret = process.env.JWT_SECRET || 'fallback_secret_for_dev_mode';
+    const secret = process.env.JWT_SECRET;
 
-    // Enforce strict 401 checks for unit testing environment
-    if (process.env.NODE_ENV === 'test') {
-        if (!token || token === 'null' || token === 'undefined') {
-            return res.status(401).json({ message: 'No token, access denied' });
-        }
-        try {
-            const decoded = jwt.verify(token, secret);
-            req.user = decoded;
-            return next();
-        } catch (err) {
-            return res.status(401).json({ message: 'Invalid token' });
-        }
+    // Never fall back to a hardcoded secret — misconfiguration should fail loudly, not silently
+    if (!secret) {
+        console.error('FATAL: JWT_SECRET is not set in the environment.');
+        return res.status(500).json({ message: 'Server misconfigured' });
     }
 
-    // Dev & production runtime: Verify token if valid, otherwise fallback to guest user
-    if (token && token !== 'null' && token !== 'undefined') {
-        try {
-            const decoded = jwt.verify(token, secret);
-            req.user = decoded;
-            return next();
-        } catch (err) {
-            req.user = { userId: 'guest_user' };
-            return next();
-        }
+    if (!token || token === 'null' || token === 'undefined') {
+        return res.status(401).json({ message: 'No token, access denied' });
     }
 
-    // Fallback for unauthenticated guest session
-    req.user = { userId: 'guest_user' };
-    next();
+    try {
+        req.user = jwt.verify(token, secret);
+        return next();
+    } catch (err) {
+        return res.status(401).json({ message: 'Invalid token' });
+    }
 };

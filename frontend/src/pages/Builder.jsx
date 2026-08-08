@@ -116,18 +116,16 @@ export default function Builder() {
     setAiLoading(false);
   };
 
-  const handleRunJDMatch = async () => {
-    if (!jdInput.trim()) {
-      setAiError('Please enter or paste a Job Description.');
-      return;
-    }
+  const handleRunJDMatch = async (overrideJD) => {
+    const textToMatch = overrideJD || jdInput || sampleJD;
+    if (!jdInput && !overrideJD) setJdInput(sampleJD);
     setJdLoading(true);
     setAiError('');
     try {
       const res = await apiClient.post('/api/ai/match-jd', {
         resumeData,
-        jobDescription: jdInput,
-        targetRole
+        jobDescription: textToMatch,
+        targetRole: targetRole || 'Full Stack Software Engineer'
       });
       setJdResult(res.data);
     } catch (err) {
@@ -136,16 +134,15 @@ export default function Builder() {
     setJdLoading(false);
   };
 
-  const handleRunBulletRewrite = async () => {
-    if (!bulletInput.trim()) {
-      setAiError('Please enter a bullet point to rewrite.');
-      return;
-    }
+  const handleRunBulletRewrite = async (overrideBullet) => {
+    const defaultBullet = resumeData.experience?.[0]?.description || sampleBullet;
+    const textToRewrite = overrideBullet || bulletInput || defaultBullet;
+    if (!bulletInput && !overrideBullet) setBulletInput(defaultBullet);
     setBulletLoading(true);
     setAiError('');
     try {
       const res = await apiClient.post('/api/ai/rewrite-bullet', {
-        bulletText: bulletInput,
+        bulletText: textToRewrite,
         roleContext: targetRole || 'Software Engineer'
       });
       setBulletOptions(res.data);
@@ -156,20 +153,45 @@ export default function Builder() {
   };
 
   const handleRunCoverLetter = async () => {
+    const role = coverRole || resumeData.experience?.[0]?.position || 'Full Stack Engineer';
+    const company = coverCompany || 'Tech Solutions Inc.';
+    if (!coverRole) setCoverRole(role);
+    if (!coverCompany) setCoverCompany(company);
+
     setCoverLoading(true);
     setAiError('');
     try {
       const res = await apiClient.post('/api/ai/cover-letter', {
         resumeData,
-        jobTitle: coverRole || 'Software Engineer',
-        companyName: coverCompany || 'Tech Company',
-        jobDescription: jdInput
+        jobTitle: role,
+        companyName: company,
+        jobDescription: jdInput || sampleJD
       });
       setCoverResult(res.data);
     } catch (err) {
       setAiError(err.response?.data?.message || 'Cover letter generation failed.');
     }
     setCoverLoading(false);
+  };
+
+  const switchAITab = (tabId) => {
+    setActiveAITab(tabId);
+    setShowAIModal(true);
+    setAiError('');
+
+    if (tabId === 'audit' && !aiAuditResult && !aiLoading) {
+      handleRunAudit();
+    } else if (tabId === 'jd') {
+      const jd = jdInput || sampleJD;
+      if (!jdInput) setJdInput(jd);
+      if (!jdResult && !jdLoading) handleRunJDMatch(jd);
+    } else if (tabId === 'bullet') {
+      const bullet = bulletInput || resumeData.experience?.[0]?.description || sampleBullet;
+      if (!bulletInput) setBulletInput(bullet);
+      if (!bulletOptions && !bulletLoading) handleRunBulletRewrite(bullet);
+    } else if (tabId === 'cover') {
+      if (!coverResult && !coverLoading) handleRunCoverLetter();
+    }
   };
 
   // Helper to insert rewritten bullet into experience[0]
@@ -240,10 +262,10 @@ export default function Builder() {
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <button 
-              onClick={() => { setShowAIModal(true); if(!aiAuditResult) handleRunAudit(); }}
-              className="bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-lg shadow-indigo-500/20 flex items-center gap-1.5"
+              onClick={() => switchAITab('audit')}
+              className="bg-gradient-to-r from-purple-600 via-indigo-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-lg shadow-indigo-500/20 flex items-center gap-1.5"
             >
               <span>🤖</span> AI Copilot Suite
             </button>
@@ -265,6 +287,43 @@ export default function Builder() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        {/* Quick AI Feature Action Bar */}
+        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 mb-8 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-4 text-white">
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">🤖</span>
+            <div>
+              <h3 className="text-sm font-bold">Resumify AI Optimization Suite</h3>
+              <p className="text-[11px] text-slate-300">Run automated ATS health checks, match job descriptions, rewrite bullet points, and generate cover letters.</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 w-full lg:w-auto">
+            <button 
+              onClick={() => switchAITab('audit')}
+              className="flex-1 lg:flex-none bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-md whitespace-nowrap flex items-center justify-center gap-1"
+            >
+              📊 ATS Audit & Score
+            </button>
+            <button 
+              onClick={() => switchAITab('jd')}
+              className="flex-1 lg:flex-none bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-md whitespace-nowrap flex items-center justify-center gap-1"
+            >
+              🎯 JD Keyword Matcher
+            </button>
+            <button 
+              onClick={() => switchAITab('bullet')}
+              className="flex-1 lg:flex-none bg-purple-600 hover:bg-purple-700 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-md whitespace-nowrap flex items-center justify-center gap-1"
+            >
+              ⚡ STAR Bullet Rewriter
+            </button>
+            <button 
+              onClick={() => switchAITab('cover')}
+              className="flex-1 lg:flex-none bg-pink-600 hover:bg-pink-700 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-md whitespace-nowrap flex items-center justify-center gap-1"
+            >
+              ✉️ Cover Letter Generator
+            </button>
+          </div>
+        </div>
+
         {/* Main Split Screen Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           
@@ -324,7 +383,7 @@ export default function Builder() {
               ].map(tab => (
                 <button
                   key={tab.id}
-                  onClick={() => { setActiveAITab(tab.id); setAiError(''); }}
+                  onClick={() => switchAITab(tab.id)}
                   className={`pb-3 px-4 text-xs font-bold border-b-2 transition whitespace-nowrap ${
                     activeAITab === tab.id
                       ? 'border-indigo-600 dark:border-indigo-500 text-indigo-600 dark:text-indigo-400'

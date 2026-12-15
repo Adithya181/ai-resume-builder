@@ -1,17 +1,38 @@
 import { useState } from 'react';
+import apiClient from '../api/axios';
 
 const inputClass = "w-full bg-slate-100 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-2.5 text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition text-xs";
 const labelClass = "block text-slate-700 dark:text-slate-300 font-semibold mb-1.5 text-[11px] uppercase tracking-wider";
 const sectionClass = "space-y-4";
 const sectionTitleClass = "text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800/80";
 
-export default function ResumeForm({ resumeData, setResumeData }) {
+export default function ResumeForm({ resumeData, setResumeData, onOpenAIModal }) {
   const [activeTab, setActiveTab] = useState('personal');
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [summaryError, setSummaryError] = useState('');
 
   const update = (field, value) => setResumeData(prev => ({ ...prev, [field]: value }));
   const updatePersonal = (field, value) => setResumeData(prev => ({
     ...prev, personalInfo: { ...prev.personalInfo, [field]: value }
   }));
+
+  const handleGenerateSummary = async () => {
+    setSummaryLoading(true);
+    setSummaryError('');
+    try {
+      const res = await apiClient.post('/api/ai/generate-summary', {
+        resumeData,
+        targetRole: resumeData.experience?.[0]?.position || 'Software Engineer'
+      });
+      if (res.data?.summary) {
+        update('summary', res.data.summary);
+      }
+    } catch (err) {
+      console.error('Summary generation error:', err);
+      setSummaryError(err.response?.data?.message || 'Failed to generate summary. Please try again.');
+    }
+    setSummaryLoading(false);
+  };
 
   const tabs = [
     { id: 'personal', label: '👤 Personal' },
@@ -85,10 +106,24 @@ export default function ResumeForm({ resumeData, setResumeData }) {
                 onChange={e => updatePersonal('github', e.target.value)} />
             </div>
             <div className="col-span-2">
-              <label className={labelClass}>Professional Summary</label>
+              <div className="flex justify-between items-center mb-1.5">
+                <label className={labelClass}>Professional Summary</label>
+                <button
+                  type="button"
+                  onClick={handleGenerateSummary}
+                  disabled={summaryLoading}
+                  className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 transition bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-800"
+                  title="Generate or polish professional summary based on your resume experience and skills"
+                >
+                  <span>✨</span> {summaryLoading ? 'Synthesizing...' : 'AI Generate / Polish'}
+                </button>
+              </div>
               <textarea className={inputClass} rows={4} placeholder="Results-driven Software Engineer with 3+ years experience building scalable Web APIs and modern React applications..."
                 value={resumeData.summary}
                 onChange={e => update('summary', e.target.value)} />
+              {summaryError && (
+                <p className="text-rose-600 dark:text-rose-400 text-[11px] mt-1">⚠️ {summaryError}</p>
+              )}
             </div>
           </div>
         </div>
@@ -136,7 +171,24 @@ export default function ResumeForm({ resumeData, setResumeData }) {
                     onChange={e => { const arr = [...resumeData.experience]; arr[i].endDate = e.target.value; update('experience', arr); }} />
                 </div>
                 <div className="col-span-2">
-                  <label className={labelClass}>Bullet Points & Achievements</label>
+                  <div className="flex justify-between items-center mb-1.5">
+                    <label className={labelClass}>Bullet Points & Achievements</label>
+                    {onOpenAIModal && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenAIModal('bullet', {
+                          type: 'experience',
+                          index: i,
+                          text: exp.description || '',
+                          role: exp.position || 'Software Developer'
+                        })}
+                        className="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 flex items-center gap-1 transition bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg border border-purple-200 dark:border-purple-800"
+                        title="Rewrite this experience bullet point with quantifiable impact using STAR methodology"
+                      >
+                        <span>⚡</span> AI STAR Rewrite
+                      </button>
+                    )}
+                  </div>
                   <textarea className={inputClass} rows={3} placeholder="• Engineered real-time payments microservice using Node.js handling 10k req/sec..."
                     value={exp.description}
                     onChange={e => { const arr = [...resumeData.experience]; arr[i].description = e.target.value; update('experience', arr); }} />
@@ -217,7 +269,15 @@ export default function ResumeForm({ resumeData, setResumeData }) {
         <div className={sectionClass}>
           <div className={sectionTitleClass}>
             <span>🛠️ Technical Skills</span>
-            <span className="text-[10px] text-slate-500 font-normal">Languages, Frameworks & Tools</span>
+            {onOpenAIModal && (
+              <button
+                type="button"
+                onClick={() => onOpenAIModal('jd')}
+                className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+              >
+                <span>🎯</span> Match Skills with Target JD
+              </button>
+            )}
           </div>
           
           <div className="flex flex-wrap gap-2 mb-4">
@@ -297,7 +357,24 @@ export default function ResumeForm({ resumeData, setResumeData }) {
                     onChange={e => { const arr = [...resumeData.projects]; arr[i].technologies = e.target.value; update('projects', arr); }} />
                 </div>
                 <div className="col-span-2">
-                  <label className={labelClass}>Description & Architecture Highlights</label>
+                  <div className="flex justify-between items-center mb-1.5">
+                    <label className={labelClass}>Description & Architecture Highlights</label>
+                    {onOpenAIModal && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenAIModal('bullet', {
+                          type: 'project',
+                          index: i,
+                          text: proj.description || '',
+                          role: proj.name || 'Software Project'
+                        })}
+                        className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center gap-1 transition bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800"
+                        title="Enhance project description with quantified impact using STAR methodology"
+                      >
+                        <span>⚡</span> AI STAR Enhance
+                      </button>
+                    )}
+                  </div>
                   <textarea className={inputClass} rows={3} placeholder="Full-stack AI application generating automated resume scores with 99.8% uptime..."
                     value={proj.description}
                     onChange={e => { const arr = [...resumeData.projects]; arr[i].description = e.target.value; update('projects', arr); }} />
@@ -316,3 +393,4 @@ export default function ResumeForm({ resumeData, setResumeData }) {
     </div>
   );
 }
+

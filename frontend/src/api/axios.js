@@ -21,10 +21,18 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Global response handling
+// Global response handling — auto-clear stale/expired tokens on 401
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 401) {
+      // Token expired or invalid — clear storage and redirect to login
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      if (window.location.pathname !== '/login' && window.location.pathname !== '/signup') {
+        window.location.href = '/login';
+      }
+    }
     return Promise.reject(error);
   }
 );

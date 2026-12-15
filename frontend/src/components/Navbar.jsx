@@ -5,8 +5,14 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
-  const token = localStorage.getItem('token');
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const rawToken = localStorage.getItem('token');
+  const token = rawToken && rawToken !== 'null' && rawToken !== 'undefined' ? rawToken : null;
+  let user = {};
+  try {
+    user = JSON.parse(localStorage.getItem('user') || '{}') || {};
+  } catch {
+    user = {};
+  }
 
   const logout = () => {
     localStorage.removeItem('token');

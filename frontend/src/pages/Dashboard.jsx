@@ -154,6 +154,34 @@ export default function Dashboard() {
                       </span>
                     )}
                   </div>
+
+                  {/* AI Quick Tools for this Resume */}
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-1.5 flex-wrap">
+                    <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold uppercase tracking-wider">AI Suite:</span>
+                    <div className="flex gap-1.5">
+                      <button
+                        onClick={() => navigate(`/builder/${resume._id}?ai=audit`)}
+                        className="bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-2 py-1 rounded-lg text-[10px] font-bold transition flex items-center gap-1"
+                        title="Run ATS Audit on this resume"
+                      >
+                        <span>📊</span> ATS
+                      </button>
+                      <button
+                        onClick={() => navigate(`/builder/${resume._id}?ai=jd`)}
+                        className="bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-1 rounded-lg text-[10px] font-bold transition flex items-center gap-1"
+                        title="Match this resume against target Job Description"
+                      >
+                        <span>🎯</span> JD Match
+                      </button>
+                      <button
+                        onClick={() => navigate(`/builder/${resume._id}?ai=cover`)}
+                        className="bg-pink-50 dark:bg-pink-950/60 hover:bg-pink-100 dark:hover:bg-pink-900/60 text-pink-700 dark:text-pink-300 border border-pink-200 dark:border-pink-800 px-2 py-1 rounded-lg text-[10px] font-bold transition flex items-center gap-1"
+                        title="Generate cover letter based on this resume"
+                      >
+                        <span>✉️</span> Letter
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Actions Footer */}

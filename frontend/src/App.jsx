@@ -7,21 +7,27 @@ import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import Builder from './pages/Builder';
 
-const PrivateRoute = ({ children }) => {
+const hasValidToken = () => {
   const token = localStorage.getItem('token');
-  return token ? children : <Navigate to="/login" />;
+  return Boolean(token && token !== 'null' && token !== 'undefined');
+};
+
+const PrivateRoute = ({ children }) => {
+  return hasValidToken() ? children : <Navigate to="/login" />;
+};
+
+const RootRoute = () => {
+  return hasValidToken() ? <Navigate to="/dashboard" /> : <Home />;
 };
 
 function App() {
-  const token = localStorage.getItem('token');
-
   return (
     <ThemeProvider>
       <Router>
         <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
           <Navbar />
           <Routes>
-            <Route path="/" element={token ? <Navigate to="/dashboard" /> : <Home />} />
+            <Route path="/" element={<RootRoute />} />
             <Route path="/home" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />

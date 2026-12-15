@@ -35,7 +35,7 @@ router.post('/signup', signupValidation, async (req, res) => {
         if (!process.env.JWT_SECRET) {
             return res.status(500).json({ message: 'Server misconfigured' });
         }
-        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
         res.status(201).json({ token, user: { id: user._id, name: user.name, email: user.email } });
     } catch (err) {
         console.error('Signup error:', err);
@@ -62,7 +62,7 @@ router.post('/login', loginValidation, async (req, res) => {
         if (!process.env.JWT_SECRET) {
             return res.status(500).json({ message: 'Server misconfigured' });
         }
-        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '30d' });
         res.json({ token, user: { id: user._id, name: user.name, email: user.email } });
     } catch (err) {
         console.error('Login error:', err);
